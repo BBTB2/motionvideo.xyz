@@ -1,4 +1,4 @@
-import { ASSETS } from "@/constants/links";
+import { ASSETS, SOCIAL_HANDLE } from "@/constants/links";
 import { SITE } from "@/constants/site";
 import { absoluteUrl } from "@/constants/url";
 
@@ -85,6 +85,7 @@ export const baseMetadata = {
     { content: OG_VIDEO.width, property: "og:video:width" },
     { content: OG_VIDEO.height, property: "og:video:height" },
     { content: "summary_large_image", name: "twitter:card" },
+    { content: `@${SOCIAL_HANDLE}`, name: "twitter:site" },
     { content: SITE.AUTHOR.TWITTER, name: "twitter:creator" },
     { content: OG_IMAGE.url, name: "twitter:image" },
     { content: OG_IMAGE.alt, name: "twitter:image:alt" },
