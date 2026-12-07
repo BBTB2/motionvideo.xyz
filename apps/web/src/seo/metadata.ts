@@ -73,6 +73,7 @@ export const baseMetadata = {
     { content: SITE.NAME, name: "application-name" },
     { content: SITE.AUTHOR.NAME, name: "author" },
     { content: SITE.KEYWORDS.join(", "), name: "keywords" },
+    { name: "jam-challenge", content: "jam-cc948f646e" },
     { content: SITE.NAME, property: "og:site_name" },
     { content: "website", property: "og:type" },
     { content: OG_IMAGE.url, property: "og:image" },
