@@ -11,6 +11,8 @@ import { Search } from "reicon-react/icons/Search";
 import { Sun } from "reicon-react/icons/Sun";
 import { Ufo } from "reicon-react/icons/Ufo";
 
+import { CommandPreview } from "@/components/command-preview";
+import type { CommandPreviewVideo } from "@/components/command-preview";
 import { GitHubIcon, XIcon } from "@/components/icons";
 import { SectionIcon } from "@/components/section-icon";
 import {
@@ -154,6 +156,8 @@ interface PaletteItem {
   icon?: ReactNode;
   /** Right-aligned muted text (e.g. an `@handle` or description). */
   hint?: string;
+  /** A video shown beside the pointer while it hovers the entry. */
+  preview?: CommandPreviewVideo;
   action: () => void;
 }
 
@@ -257,6 +261,7 @@ export const CommandMenu = () => {
   // before anything is typed.
   const [scope, setScope] = useState<SearchScope | "all">("all");
   const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
   const [data, setData] = useState(EMPTY_DATA);
   const [index, setIndex] = useState(EMPTY_INDEX);
   const modifier = useIsMac() ? "⌘" : "Ctrl";
@@ -301,7 +306,15 @@ export const CommandMenu = () => {
   }, [locale]);
 
   const hasQuery = query.trim().length > 0;
+  const videosBySlug = useMemo(
+    () => new Map(data.videos.map((video) => [video.slug, video])),
+    [data.videos]
+  );
   const groups = useMemo<PaletteGroup[]>(() => {
+    // Moves, templates, posts and changelog entries preview their cover or
+    // first example video.
+    const cover = (slug: string | undefined) =>
+      slug ? videosBySlug.get(slug) : undefined;
     // PagePath limits `page()` to real pages; the localized navigate adds the
     // locale prefix (none in English).
     const page = (
@@ -321,6 +334,7 @@ export const CommandMenu = () => {
       label: video.title,
       keywords: [video.title, `@${video.handle}`, video.handle],
       hint: `@${video.handle}`,
+      preview: video,
       action: () =>
         navigate({
           to: ROUTES.VIDEO,
@@ -349,6 +363,7 @@ export const CommandMenu = () => {
         move.family,
       ],
       hint: move.summary,
+      preview: cover(move.cover),
       action: () =>
         navigate({
           to: ROUTES.MOVE,
@@ -360,6 +375,7 @@ export const CommandMenu = () => {
       label: template.name,
       keywords: [template.name, template.summary, "template"],
       hint: template.summary,
+      preview: cover(template.cover),
       action: () =>
         navigate({
           to: ROUTES.TEMPLATE,
@@ -371,6 +387,7 @@ export const CommandMenu = () => {
       label: post.title,
       keywords: [post.title, post.description],
       hint: post.description,
+      preview: cover(post.cover),
       action: () =>
         navigate({ to: ROUTES.BLOG_POST, params: { slug: post.slug } }),
     }));
@@ -379,6 +396,7 @@ export const CommandMenu = () => {
       label: entry.title,
       keywords: [entry.title, entry.description],
       hint: entry.description,
+      preview: cover(entry.cover),
       action: () =>
         navigate({ to: ROUTES.CHANGELOG_ENTRY, params: { slug: entry.slug } }),
     }));
@@ -701,6 +719,7 @@ export const CommandMenu = () => {
     return scope === "all" ? [...visible, ...searchGroups] : searchGroups;
   }, [
     data,
+    videosBySlug,
     index,
     content,
     header,
@@ -710,6 +729,17 @@ export const CommandMenu = () => {
     scope,
     setLocale,
   ]);
+  const previews = useMemo(
+    () =>
+      new Map(
+        groups.flatMap((group) =>
+          group.items.flatMap((entry) =>
+            entry.preview ? [[entry.id, entry.preview] as const] : []
+          )
+        )
+      ),
+    [groups]
+  );
 
   let scopeName;
   if (scope === "all") {
@@ -833,7 +863,7 @@ export const CommandMenu = () => {
               </DropdownMenu>
             }
           />
-          <CommandList className="scroll-fade-y">
+          <CommandList ref={listRef} className="scroll-fade-y">
             <CommandEmpty>{content.empty.value}</CommandEmpty>
             {groups.map((group) => (
               // cmdk sorts matches by moving their DOM nodes and doesn't move
@@ -850,6 +880,7 @@ export const CommandMenu = () => {
                     // cmdk ranks label-prefix matches first.
                     value={`${entry.label} ${entry.id}`}
                     keywords={entry.keywords}
+                    data-preview={entry.preview ? entry.id : undefined}
                     onSelect={() => {
                       track("search_select", { id: entry.id });
                       entry.action();
@@ -870,6 +901,10 @@ export const CommandMenu = () => {
               </CommandGroup>
             ))}
           </CommandList>
+          <CommandPreview
+            listRef={listRef}
+            resolve={(id) => previews.get(id)}
+          />
           {/* Keyboard hints; touch screens have no keys to hint at. */}
           <CommandFooter aria-hidden="true" className="max-sm:hidden">
             <span className="flex items-center gap-1.5">

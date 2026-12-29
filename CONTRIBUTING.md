@@ -72,7 +72,6 @@ This targets preview only. If the preview already hit a database error during Be
 | Path | What it is |
 | --- | --- |
 | `apps/web` | The MotionVideo site: TanStack Start on Cloudflare Workers, with D1, R2, and Durable Objects |
-| `apps/videos` | Remotion project for the launch videos and the OG video |
 | `docs` | Internal planning notes and migration docs |
 
 ### Commands
@@ -81,10 +80,9 @@ This targets preview only. If the preview already hit a database error during Be
 | --- | --- |
 | `pnpm dev` | Start the site on port 3000 |
 | `pnpm build` | Production build of the site |
-| `pnpm typecheck` | `cf workers types` + `tsc --noEmit` for both workspaces |
+| `pnpm typecheck` | `cf workers types` + `tsc --noEmit` |
 | `pnpm check` | Lint and format check (Ultracite) |
 | `pnpm fix` | Auto-fix lint and format issues |
-| `pnpm studio` | Open the Remotion project in Remotion Studio |
 | `pnpm --filter @motionvideo/web email:dev` | Preview React Email templates on port 3001 |
 | `pnpm deploy` | Build, migrate the remote D1 database, and deploy with cf |
 
@@ -110,37 +108,12 @@ Blog sharing uses LinkedIn and X brand marks. “Other app…” opens the devic
 
 Run `pnpm build` to compile MDX and prerender the localized indexes. Check the entry body in the browser as well as direct navigation to its URL. No new environment variables or database migrations are needed for changelog content.
 
-### Remotion videos
-
-The videos in `apps/videos` render with Remotion. Open the project in Remotion Studio:
-
-```bash
-pnpm studio
-```
-
-If Studio fails because the licensed Timeless font is missing, pull the website font first:
-
-```bash
-pnpm --filter @motionvideo/web fonts:pull
-```
-
-The launch film (`src/film`) records the site's real components from the dev-only `/film` page. Start `pnpm dev` in `apps/web`, then, in `apps/videos`:
-
-```bash
-pnpm film:capture   # record the 30 fps, half-scale takes
-pnpm film:foley     # render the sound effects (sets up Earshot on first run)
-pnpm film:preview   # out/launch-film-preview.mp4, 960×540
-pnpm film:render    # re-record at 60 fps, then out/launch-film.mp4, 1920×1080
-```
-
-The video commands are separate from the website build.
-
 ## Checks
 
 ```bash
 pnpm check      # lint and format check (Ultracite)
 pnpm fix        # auto-fix lint and format issues
-pnpm typecheck  # cf workers types + tsc --noEmit, both packages
+pnpm typecheck  # cf workers types + tsc --noEmit
 pnpm build      # production build
 ```
 

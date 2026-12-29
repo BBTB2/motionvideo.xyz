@@ -79,6 +79,7 @@ import { Route as Char123LocaleChar125AdminFeedbackRouteImport } from './routes/
 import { Route as Char123LocaleChar125AdminJobsRouteImport } from './routes/{-$locale}/admin/jobs'
 import { Route as Char123LocaleChar125AdminSponsorshipsRouteImport } from './routes/{-$locale}/admin/sponsorships'
 import { Route as Char123LocaleChar125AdminSubmissionsRouteImport } from './routes/{-$locale}/admin/submissions'
+import { Route as Char123LocaleChar125BadgeSlugRouteImport } from './routes/{-$locale}/badge.$slug'
 import { Route as Char123LocaleChar125BlogIndexRouteImport } from './routes/{-$locale}/blog/index'
 import { Route as Char123LocaleChar125BlogSlugRouteImport } from './routes/{-$locale}/blog/$slug'
 import { Route as Char123LocaleChar125CreativesIndexRouteImport } from './routes/{-$locale}/creatives/index'
@@ -540,6 +541,12 @@ const Char123LocaleChar125AdminSubmissionsRoute =
     id: '/submissions',
     path: '/submissions',
     getParentRoute: () => Char123LocaleChar125AdminRoute,
+  } as any)
+const Char123LocaleChar125BadgeSlugRoute =
+  Char123LocaleChar125BadgeSlugRouteImport.update({
+    id: '/badge/$slug',
+    path: '/badge/$slug',
+    getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
 const Char123LocaleChar125BlogIndexRoute =
   Char123LocaleChar125BlogIndexRouteImport.update({
@@ -1018,6 +1025,7 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/admin/jobs': typeof Char123LocaleChar125AdminJobsRoute
   '/{-$locale}/admin/sponsorships': typeof Char123LocaleChar125AdminSponsorshipsRoute
   '/{-$locale}/admin/submissions': typeof Char123LocaleChar125AdminSubmissionsRoute
+  '/{-$locale}/badge/$slug': typeof Char123LocaleChar125BadgeSlugRoute
   '/{-$locale}/blog/$slug': typeof Char123LocaleChar125BlogSlugRoute
   '/{-$locale}/creatives/$category': typeof Char123LocaleChar125CreativesCategoryRoute
   '/{-$locale}/customize/$slug': typeof Char123LocaleChar125CustomizeSlugRoute
@@ -1147,6 +1155,7 @@ export interface FileRoutesByTo {
   '/{-$locale}/admin/jobs': typeof Char123LocaleChar125AdminJobsRoute
   '/{-$locale}/admin/sponsorships': typeof Char123LocaleChar125AdminSponsorshipsRoute
   '/{-$locale}/admin/submissions': typeof Char123LocaleChar125AdminSubmissionsRoute
+  '/{-$locale}/badge/$slug': typeof Char123LocaleChar125BadgeSlugRoute
   '/{-$locale}/blog/$slug': typeof Char123LocaleChar125BlogSlugRoute
   '/{-$locale}/creatives/$category': typeof Char123LocaleChar125CreativesCategoryRoute
   '/{-$locale}/customize/$slug': typeof Char123LocaleChar125CustomizeSlugRoute
@@ -1282,6 +1291,7 @@ export interface FileRoutesById {
   '/{-$locale}/admin/jobs': typeof Char123LocaleChar125AdminJobsRoute
   '/{-$locale}/admin/sponsorships': typeof Char123LocaleChar125AdminSponsorshipsRoute
   '/{-$locale}/admin/submissions': typeof Char123LocaleChar125AdminSubmissionsRoute
+  '/{-$locale}/badge/$slug': typeof Char123LocaleChar125BadgeSlugRoute
   '/{-$locale}/blog/$slug': typeof Char123LocaleChar125BlogSlugRoute
   '/{-$locale}/creatives/$category': typeof Char123LocaleChar125CreativesCategoryRoute
   '/{-$locale}/customize/$slug': typeof Char123LocaleChar125CustomizeSlugRoute
@@ -1423,6 +1433,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/admin/jobs'
     | '/{-$locale}/admin/sponsorships'
     | '/{-$locale}/admin/submissions'
+    | '/{-$locale}/badge/$slug'
     | '/{-$locale}/blog/$slug'
     | '/{-$locale}/creatives/$category'
     | '/{-$locale}/customize/$slug'
@@ -1552,6 +1563,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/admin/jobs'
     | '/{-$locale}/admin/sponsorships'
     | '/{-$locale}/admin/submissions'
+    | '/{-$locale}/badge/$slug'
     | '/{-$locale}/blog/$slug'
     | '/{-$locale}/creatives/$category'
     | '/{-$locale}/customize/$slug'
@@ -1686,6 +1698,7 @@ export interface FileRouteTypes {
     | '/{-$locale}/admin/jobs'
     | '/{-$locale}/admin/sponsorships'
     | '/{-$locale}/admin/submissions'
+    | '/{-$locale}/badge/$slug'
     | '/{-$locale}/blog/$slug'
     | '/{-$locale}/creatives/$category'
     | '/{-$locale}/customize/$slug'
@@ -2285,6 +2298,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/{-$locale}/admin/submissions'
       preLoaderRoute: typeof Char123LocaleChar125AdminSubmissionsRouteImport
       parentRoute: typeof Char123LocaleChar125AdminRoute
+    }
+    '/{-$locale}/badge/$slug': {
+      id: '/{-$locale}/badge/$slug'
+      path: '/badge/$slug'
+      fullPath: '/{-$locale}/badge/$slug'
+      preLoaderRoute: typeof Char123LocaleChar125BadgeSlugRouteImport
+      parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/blog/': {
       id: '/{-$locale}/blog/'
@@ -3211,6 +3231,7 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125TemplatesRoute: typeof Char123LocaleChar125TemplatesRouteWithChildren
   Char123LocaleChar125ToolsRoute: typeof Char123LocaleChar125ToolsRouteWithChildren
   Char123LocaleChar125WelcomeRoute: typeof Char123LocaleChar125WelcomeRoute
+  Char123LocaleChar125BadgeSlugRoute: typeof Char123LocaleChar125BadgeSlugRoute
   Char123LocaleChar125BlogSlugRoute: typeof Char123LocaleChar125BlogSlugRoute
   Char123LocaleChar125DocsSplatRoute: typeof Char123LocaleChar125DocsSplatRoute
   Char123LocaleChar125JobsTypeRoute: typeof Char123LocaleChar125JobsTypeRoute
@@ -3266,6 +3287,7 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
       Char123LocaleChar125TemplatesRouteWithChildren,
     Char123LocaleChar125ToolsRoute: Char123LocaleChar125ToolsRouteWithChildren,
     Char123LocaleChar125WelcomeRoute: Char123LocaleChar125WelcomeRoute,
+    Char123LocaleChar125BadgeSlugRoute: Char123LocaleChar125BadgeSlugRoute,
     Char123LocaleChar125BlogSlugRoute: Char123LocaleChar125BlogSlugRoute,
     Char123LocaleChar125DocsSplatRoute: Char123LocaleChar125DocsSplatRoute,
     Char123LocaleChar125JobsTypeRoute: Char123LocaleChar125JobsTypeRoute,

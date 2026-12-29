@@ -22,12 +22,16 @@ export interface SearchMove {
   aka: string[];
   summary: string;
   goodFor: string[];
+  /** A catalog video slug the palette previews on hover. */
+  cover?: string;
 }
 
 export interface SearchTemplate {
   id: string;
   name: string;
   summary: string;
+  /** A catalog video slug the palette previews on hover. */
+  cover?: string;
 }
 
 /** A blog post or a changelog entry: `/blog/<slug>`, `/changelog/<slug>`. */
@@ -35,6 +39,8 @@ export interface SearchArticle {
   slug: string;
   title: string;
   description: string;
+  /** The catalog video slug of its cover, previewed on hover. */
+  cover: string;
 }
 
 export interface SearchDocsHeading {
@@ -63,11 +69,12 @@ export interface SearchIndex {
 
 const article = (page: {
   slugs: string[];
-  data: { title: string; description: string };
+  data: { title: string; description: string; cover: string };
 }): SearchArticle => ({
   slug: page.slugs.join("/"),
   title: page.data.title,
   description: page.data.description,
+  cover: page.data.cover,
 });
 
 // English data, the same in every locale: computed once per worker.
@@ -79,11 +86,13 @@ const STATIC_INDEX = {
     aka: move.aka,
     summary: move.summary,
     goodFor: move.goodFor,
+    cover: move.examples[0],
   })),
   templates: PROMPT_TEMPLATES.map((template) => ({
     id: template.id,
     name: template.name,
     summary: template.summary,
+    cover: template.examples[0],
   })),
   blog: BLOG_POSTS.map(article),
   changelog: CHANGELOG_ENTRIES.map(article),

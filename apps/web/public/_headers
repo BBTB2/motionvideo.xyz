@@ -2,3 +2,8 @@
 # year of edge + browser caching is safe. Served same-origin from `/fonts`.
 /fonts/*
   Cache-Control: public, max-age=31536000, immutable
+
+# Badges embedded on other sites: unversioned, so a day at the edge and in
+# browsers, refreshed in the background for a week after.
+/badges/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

@@ -7,6 +7,8 @@ export const ROUTES = {
   ADMIN_JOBS: "/admin/jobs",
   ADMIN_SPONSORSHIPS: "/admin/sponsorships",
   ADMIN_SUBMISSIONS: "/admin/submissions",
+  // A gallery video's "Featured on MotionVideo" badge and its embed code.
+  BADGE: "/badge/$slug",
   BLOG: "/blog",
   // A blog topic's page, e.g. `/blog/category/prompting`.
   BLOG_CATEGORY: "/blog/category/$tag",

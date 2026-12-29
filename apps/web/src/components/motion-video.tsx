@@ -43,6 +43,7 @@ import { ROUTES, videoPath } from "@/constants/routes";
 import { absoluteUrl } from "@/constants/url";
 import { useTransientStatus } from "@/hooks/use-transient-status";
 import { track } from "@/lib/analytics";
+import { BADGE_SIZE, badgeImagePath } from "@/lib/badge";
 import {
   findEffort,
   findIterations,
@@ -1281,6 +1282,34 @@ export const MotionVideoOverlay = ({
           <ColorsRow colors={video.colors} />
         )}
       </dl>
+      {/* For the creator: a badge for their own site, with its embed code
+          on the badge page. */}
+      <div className="-mt-5 flex flex-col gap-3 border-b border-dashed py-3">
+        <p className="flex items-baseline justify-between gap-4 text-sm">
+          <span>{content.yourWork}</span>
+          <Link
+            to={ROUTES.BADGE}
+            params={{ slug: video.slug }}
+            className="text-muted-foreground hover:text-foreground transition-colors"
+          >
+            {content.getBadge}
+          </Link>
+        </p>
+        <Link
+          to={ROUTES.BADGE}
+          params={{ slug: video.slug }}
+          className="focus-visible:ring-ring/50 self-start rounded-xl transition-opacity outline-none hover:opacity-90 focus-visible:ring-3"
+        >
+          <img
+            src={badgeImagePath("yellow")}
+            alt={content.featuredBadge.value}
+            width={BADGE_SIZE.width}
+            height={BADGE_SIZE.height}
+            decoding="async"
+            className="h-auto w-64 max-w-full"
+          />
+        </Link>
+      </div>
       {openVideo && (
         <SimilarVideos
           key={`${video.slug}-similar`}
