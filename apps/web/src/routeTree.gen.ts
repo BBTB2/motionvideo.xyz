@@ -40,7 +40,6 @@ import { Route as Char123LocaleChar125DashboardRouteImport } from './routes/{-$l
 import { Route as Char123LocaleChar125DesignRouteImport } from './routes/{-$locale}/design'
 import { Route as Char123LocaleChar125ExtrasRouteImport } from './routes/{-$locale}/extras'
 import { Route as Char123LocaleChar125FeaturedRouteImport } from './routes/{-$locale}/featured'
-import { Route as Char123LocaleChar125FilmRouteImport } from './routes/{-$locale}/film'
 import { Route as Char123LocaleChar125ListingsRouteImport } from './routes/{-$locale}/listings'
 import { Route as Char123LocaleChar125MotionvideoMcpRouteImport } from './routes/{-$locale}/motionvideo-mcp'
 import { Route as Char123LocaleChar125MotionvideoSkillRouteImport } from './routes/{-$locale}/motionvideo-skill'
@@ -316,12 +315,6 @@ const Char123LocaleChar125FeaturedRoute =
   Char123LocaleChar125FeaturedRouteImport.update({
     id: '/featured',
     path: '/featured',
-    getParentRoute: () => Char123LocaleChar125RouteRoute,
-  } as any)
-const Char123LocaleChar125FilmRoute =
-  Char123LocaleChar125FilmRouteImport.update({
-    id: '/film',
-    path: '/film',
     getParentRoute: () => Char123LocaleChar125RouteRoute,
   } as any)
 const Char123LocaleChar125ListingsRoute =
@@ -990,7 +983,6 @@ export interface FileRoutesByFullPath {
   '/{-$locale}/design': typeof Char123LocaleChar125DesignRouteWithChildren
   '/{-$locale}/extras': typeof Char123LocaleChar125ExtrasRouteWithChildren
   '/{-$locale}/featured': typeof Char123LocaleChar125FeaturedRoute
-  '/{-$locale}/film': typeof Char123LocaleChar125FilmRoute
   '/{-$locale}/listings': typeof Char123LocaleChar125ListingsRoute
   '/{-$locale}/motionvideo-mcp': typeof Char123LocaleChar125MotionvideoMcpRoute
   '/{-$locale}/motionvideo-skill': typeof Char123LocaleChar125MotionvideoSkillRoute
@@ -1124,7 +1116,6 @@ export interface FileRoutesByTo {
   '/{-$locale}/checkout': typeof Char123LocaleChar125CheckoutRoute
   '/{-$locale}/consent': typeof Char123LocaleChar125ConsentRoute
   '/{-$locale}/featured': typeof Char123LocaleChar125FeaturedRoute
-  '/{-$locale}/film': typeof Char123LocaleChar125FilmRoute
   '/{-$locale}/listings': typeof Char123LocaleChar125ListingsRoute
   '/{-$locale}/motionvideo-mcp': typeof Char123LocaleChar125MotionvideoMcpRoute
   '/{-$locale}/motionvideo-skill': typeof Char123LocaleChar125MotionvideoSkillRoute
@@ -1256,7 +1247,6 @@ export interface FileRoutesById {
   '/{-$locale}/design': typeof Char123LocaleChar125DesignRouteWithChildren
   '/{-$locale}/extras': typeof Char123LocaleChar125ExtrasRouteWithChildren
   '/{-$locale}/featured': typeof Char123LocaleChar125FeaturedRoute
-  '/{-$locale}/film': typeof Char123LocaleChar125FilmRoute
   '/{-$locale}/listings': typeof Char123LocaleChar125ListingsRoute
   '/{-$locale}/motionvideo-mcp': typeof Char123LocaleChar125MotionvideoMcpRoute
   '/{-$locale}/motionvideo-skill': typeof Char123LocaleChar125MotionvideoSkillRoute
@@ -1398,7 +1388,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/design'
     | '/{-$locale}/extras'
     | '/{-$locale}/featured'
-    | '/{-$locale}/film'
     | '/{-$locale}/listings'
     | '/{-$locale}/motionvideo-mcp'
     | '/{-$locale}/motionvideo-skill'
@@ -1532,7 +1521,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/checkout'
     | '/{-$locale}/consent'
     | '/{-$locale}/featured'
-    | '/{-$locale}/film'
     | '/{-$locale}/listings'
     | '/{-$locale}/motionvideo-mcp'
     | '/{-$locale}/motionvideo-skill'
@@ -1663,7 +1651,6 @@ export interface FileRouteTypes {
     | '/{-$locale}/design'
     | '/{-$locale}/extras'
     | '/{-$locale}/featured'
-    | '/{-$locale}/film'
     | '/{-$locale}/listings'
     | '/{-$locale}/motionvideo-mcp'
     | '/{-$locale}/motionvideo-skill'
@@ -2024,13 +2011,6 @@ declare module '@tanstack/react-router' {
       path: '/featured'
       fullPath: '/{-$locale}/featured'
       preLoaderRoute: typeof Char123LocaleChar125FeaturedRouteImport
-      parentRoute: typeof Char123LocaleChar125RouteRoute
-    }
-    '/{-$locale}/film': {
-      id: '/{-$locale}/film'
-      path: '/film'
-      fullPath: '/{-$locale}/film'
-      preLoaderRoute: typeof Char123LocaleChar125FilmRouteImport
       parentRoute: typeof Char123LocaleChar125RouteRoute
     }
     '/{-$locale}/listings': {
@@ -3215,7 +3195,6 @@ interface Char123LocaleChar125RouteRouteChildren {
   Char123LocaleChar125DesignRoute: typeof Char123LocaleChar125DesignRouteWithChildren
   Char123LocaleChar125ExtrasRoute: typeof Char123LocaleChar125ExtrasRouteWithChildren
   Char123LocaleChar125FeaturedRoute: typeof Char123LocaleChar125FeaturedRoute
-  Char123LocaleChar125FilmRoute: typeof Char123LocaleChar125FilmRoute
   Char123LocaleChar125ListingsRoute: typeof Char123LocaleChar125ListingsRoute
   Char123LocaleChar125MotionvideoMcpRoute: typeof Char123LocaleChar125MotionvideoMcpRoute
   Char123LocaleChar125MotionvideoSkillRoute: typeof Char123LocaleChar125MotionvideoSkillRoute
@@ -3267,7 +3246,6 @@ const Char123LocaleChar125RouteRouteChildren: Char123LocaleChar125RouteRouteChil
     Char123LocaleChar125ExtrasRoute:
       Char123LocaleChar125ExtrasRouteWithChildren,
     Char123LocaleChar125FeaturedRoute: Char123LocaleChar125FeaturedRoute,
-    Char123LocaleChar125FilmRoute: Char123LocaleChar125FilmRoute,
     Char123LocaleChar125ListingsRoute: Char123LocaleChar125ListingsRoute,
     Char123LocaleChar125MotionvideoMcpRoute:
       Char123LocaleChar125MotionvideoMcpRoute,
