@@ -237,6 +237,17 @@ const account = {
       pt: "Demasiadas tentativas com esse código. Pede um novo.",
       ru: "Слишком много попыток с этим кодом. Запросите новый.",
     }),
+    captchaError: t({
+      en: "The security check couldn’t load. Turn off any ad blocker for this site, then try again.",
+      es: "No se pudo cargar la verificación de seguridad. Desactiva el bloqueador de anuncios en este sitio y vuelve a intentarlo.",
+      fr: "La vérification de sécurité n’a pas pu se charger. Désactivez votre bloqueur de publicités pour ce site, puis réessayez.",
+      zh: "安全验证无法加载。请为本网站关闭广告拦截器，然后重试。",
+      ko: "보안 확인을 불러오지 못했습니다. 이 사이트에서 광고 차단기를 끄고 다시 시도해 주세요.",
+      ja: "セキュリティチェックを読み込めませんでした。このサイトで広告ブロッカーをオフにして、もう一度お試しください。",
+      de: "Die Sicherheitsprüfung konnte nicht geladen werden. Schalte deinen Werbeblocker für diese Website aus und versuche es erneut.",
+      pt: "Não foi possível carregar a verificação de segurança. Desativa o bloqueador de anúncios neste site e tenta novamente.",
+      ru: "Не удалось загрузить проверку безопасности. Отключите блокировщик рекламы для этого сайта и попробуйте снова.",
+    }),
     sendError: t({
       en: "Could not send the sign-in code. Try again.",
       es: "No se ha podido enviar el código de acceso. Inténtalo de nuevo.",

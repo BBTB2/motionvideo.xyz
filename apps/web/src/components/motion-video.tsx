@@ -143,15 +143,15 @@ export const CreatorAvatar = ({
   size: number;
   className: string;
 }) => {
-  const [failed, setFailed] = useState(false);
-  return src && !failed ? (
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  return src && src !== failedSrc ? (
     <img
       src={src}
       alt=""
       width={size}
       height={size}
       loading="lazy"
-      onError={() => setFailed(true)}
+      onError={() => setFailedSrc(src)}
       className={cn("bg-muted object-cover", className)}
     />
   ) : (
@@ -1135,7 +1135,8 @@ export const MotionVideoOverlay = ({
   next?: () => void;
 }) => {
   const content = useIntlayer("motion-gallery");
-  const [failed, setFailed] = useState(false);
+  // By slug: the overlay stays mounted while stepping between videos.
+  const [failedSlug, setFailedSlug] = useState<string | null>(null);
   // One event per video shown, however it was opened (card, arrows, link).
   useEffect(() => {
     track("video_open", { slug: video.slug });
@@ -1157,7 +1158,7 @@ export const MotionVideoOverlay = ({
           key={video.slug}
           video={video}
           transitionName={videoTransitionName(video.slug)}
-          onError={() => setFailed(true)}
+          onError={() => setFailedSlug(video.slug)}
         />
       }
     >
@@ -1227,7 +1228,7 @@ export const MotionVideoOverlay = ({
       >
         {relativeDate(video.date, locale)}
       </time>
-      {failed && (
+      {failedSlug === video.slug && (
         <p role="alert" className="text-destructive text-sm">
           {content.videoError}
         </p>

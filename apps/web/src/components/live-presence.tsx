@@ -15,6 +15,7 @@ import type {
   PresenceClientMessage,
   PresenceServerMessage,
 } from "@/lib/presence";
+import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 // Client half of src/server/presence.ts. One WebSocket per tab: it always
@@ -53,12 +54,12 @@ const subscribeCursors = (onChange: () => void) => {
 export const useLiveCursorsEnabled = () =>
   useSyncExternalStore(
     subscribeCursors,
-    () => localStorage.getItem(STORAGE_KEY) !== "0",
+    () => readStorage(STORAGE_KEY) !== "0",
     () => true
   );
 
 export const setLiveCursorsEnabled = (enabled: boolean) => {
-  localStorage.setItem(STORAGE_KEY, enabled ? "1" : "0");
+  writeStorage(STORAGE_KEY, enabled ? "1" : "0");
   track("live_cursors_toggle", { enabled });
   for (const onChange of listeners) {
     onChange();
