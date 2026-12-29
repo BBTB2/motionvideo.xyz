@@ -16,8 +16,8 @@ export const readStorage = (key: string): string | null => {
   }
 };
 
-/** Stores `value`; `null` removes it. */
-export const writeStorage = (key: string, value: string | null) => {
+/** Stores `value` (`null` removes it); false when it is only kept in memory. */
+export const writeStorage = (key: string, value: string | null): boolean => {
   try {
     if (value === null) {
       localStorage.removeItem(key);
@@ -25,7 +25,9 @@ export const writeStorage = (key: string, value: string | null) => {
       localStorage.setItem(key, value);
     }
     unstored.delete(key);
+    return true;
   } catch {
     unstored.set(key, value);
+    return false;
   }
 };

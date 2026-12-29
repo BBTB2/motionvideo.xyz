@@ -27,10 +27,23 @@ const notifyTheme = () => {
   }
 };
 
+/**
+ * Stores the choice. One the browser refuses to store goes on `<html>`, where
+ * `themeScript` can read it: it re-runs on navigation and OS theme changes.
+ */
+export const storeThemeMode = (mode: ThemeMode) => {
+  const root = document.documentElement;
+  if (writeStorage(THEME_KEY, mode === "system" ? null : mode)) {
+    delete root.dataset.unstoredTheme;
+  } else {
+    root.dataset.unstoredTheme = mode;
+  }
+};
+
 // Explicit choice; `system` clears the stored value so the OS setting (and
 // the `themeScript` media listener) takes over again.
 export const setTheme = (mode: ThemeMode) => {
-  writeStorage(THEME_KEY, mode === "system" ? null : mode);
+  storeThemeMode(mode);
   const dark =
     mode === "dark" ||
     (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -67,9 +80,9 @@ export const themeScript = `(() => {
     document.head.append(meta);
   }
   const apply = () => {
-    let theme = null;
+    let theme = document.documentElement.dataset.unstoredTheme;
     try {
-      theme = localStorage.getItem("${THEME_KEY}");
+      theme ??= localStorage.getItem("${THEME_KEY}");
     } catch {
       // Storage is blocked: follow the OS setting.
     }

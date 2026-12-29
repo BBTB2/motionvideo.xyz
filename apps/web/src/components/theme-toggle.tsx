@@ -8,15 +8,14 @@ import { TooltipTrigger } from "@/components/ui/tooltip";
 import type { TooltipHandle } from "@/components/ui/tooltip";
 import { SHORTCUT_KEYS, keyLabel } from "@/constants/shortcuts";
 import { track } from "@/lib/analytics";
-import { writeStorage } from "@/lib/storage";
-import { THEME_KEY, setThemeColor } from "@/lib/theme";
+import { setThemeColor, storeThemeMode } from "@/lib/theme";
 import { buttonVariants } from "@/registry/ui/button";
 
 export const toggleTheme = () => {
   const dark = !document.documentElement.classList.contains("dark");
   document.documentElement.classList.toggle("dark", dark);
   setThemeColor(dark);
-  writeStorage(THEME_KEY, dark ? "dark" : "light");
+  storeThemeMode(dark ? "dark" : "light");
   track("theme_toggle", { theme: dark ? "dark" : "light" });
 };
 
