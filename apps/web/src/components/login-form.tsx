@@ -34,7 +34,12 @@ const CODE_LENGTH = 6;
 const textButtonClass =
   "hover:text-foreground cursor-pointer underline underline-offset-4 transition-colors disabled:opacity-50";
 
-type LoginError = "sending" | "rate-limit" | "invalid-code" | "attempts";
+type LoginError =
+  | "sending"
+  | "captcha"
+  | "rate-limit"
+  | "invalid-code"
+  | "attempts";
 
 /**
  * Where the form sits (always centred):
@@ -214,30 +219,59 @@ export const LoginForm = ({
   // The buttons never wait for it: a send before the first token arrives
   // shows "Sending…" until it does.
   const captcha = useRef<string | null>(null);
-  const captchaWaiters = useRef<((token: string) => void)[]>([]);
+  // Resolved with `null` when Turnstile can't load or fails.
+  const captchaWaiters = useRef<((token: string | null) => void)[]>([]);
+  const captchaFailed = useRef(false);
+  // /welcome sends the first code by itself; see the effect below.
+  const autoSent = useRef(false);
   const [captchaReady, setCaptchaReady] = useState(false);
   const [captchaReset, setCaptchaReset] = useState(0);
   const onCaptcha = (token: string | null) => {
     captcha.current = token;
     setCaptchaReady(token !== null);
     if (token) {
+      captchaFailed.current = false;
       for (const resolve of captchaWaiters.current.splice(0)) {
         resolve(token);
       }
     }
   };
-  const nextCaptcha = () =>
-    captcha.current ??
-    // Settled by onCaptcha, a callback with no promise of its own.
+  const onCaptchaError = () => {
+    captchaFailed.current = true;
+    // Nobody pressed anything on /welcome, so say why no code is coming.
+    if (presetEmail && !autoSent.current) {
+      setError("captcha");
+    }
+    for (const resolve of captchaWaiters.current.splice(0)) {
+      resolve(null);
+    }
+  };
+  const nextCaptcha = () => {
+    if (captcha.current) {
+      return captcha.current;
+    }
+    if (captchaFailed.current) {
+      captchaFailed.current = false;
+      setCaptchaReset((count) => count + 1);
+    }
+    // Settled by onCaptcha and onCaptchaError, callbacks with no promise of
+    // their own.
     // oxlint-disable-next-line promise/avoid-new
-    new Promise<string>((resolve) => {
+    return new Promise<string | null>((resolve) => {
       captchaWaiters.current.push(resolve);
     });
+  };
 
   const sendCode = async (address: string) => {
     setBusy(true);
     setError(null);
+    autoSent.current = true;
     const token = await nextCaptcha();
+    if (!token) {
+      setBusy(false);
+      setError("captcha");
+      return false;
+    }
     // Spent: the next send waits for the fresh token the reset brings.
     captcha.current = null;
     const headers = {
@@ -261,10 +295,8 @@ export const LoginForm = ({
 
   // /welcome: the buyer's email is known, so the code goes out as soon as
   // Turnstile hands over its first token.
-  const autoSent = useRef(false);
   useEffect(() => {
     if (presetEmail && captchaReady && !autoSent.current) {
-      autoSent.current = true;
       void sendCode(presetEmail);
     }
   });
@@ -331,6 +363,7 @@ export const LoginForm = ({
 
   const errorMessages = {
     sending: content.sendError,
+    captcha: content.captchaError,
     "rate-limit": content.rateLimited,
     "invalid-code": content.invalidCode,
     attempts: content.tooManyAttempts,
@@ -456,7 +489,11 @@ export const LoginForm = ({
       </AuthCard>
       {/* One widget for both steps (kept mounted), so a fresh token is
           ready for "Send a new code" too. */}
-      <Turnstile onToken={onCaptcha} resetKey={captchaReset} />
+      <Turnstile
+        onToken={onCaptcha}
+        onError={onCaptchaError}
+        resetKey={captchaReset}
+      />
     </form>
   );
 };

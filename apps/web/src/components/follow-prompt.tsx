@@ -6,6 +6,7 @@ import { Xmark } from "reicon-react/icons/Xmark";
 import { GitHubIcon, XIcon } from "@/components/icons";
 import { Logomark } from "@/components/logo";
 import { LINK } from "@/constants/links";
+import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/registry/ui/button";
 
@@ -19,12 +20,11 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const DELAY_MS = 15_000;
 
 const recentlyDismissed = () => {
-  const at = Number(localStorage.getItem(DISMISSED_KEY));
+  const at = Number(readStorage(DISMISSED_KEY));
   return Number.isFinite(at) && Date.now() - at < DAY_MS;
 };
 
-const rememberDismissal = () =>
-  localStorage.setItem(DISMISSED_KEY, String(Date.now()));
+const rememberDismissal = () => writeStorage(DISMISSED_KEY, String(Date.now()));
 
 const spring = { type: "spring", stiffness: 420, damping: 32 } as const;
 

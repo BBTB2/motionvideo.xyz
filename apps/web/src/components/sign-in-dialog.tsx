@@ -4,6 +4,7 @@ import {
   createContext,
   use,
   useEffect,
+  useEffectEvent,
   useMemo,
   useRef,
   useState,
@@ -66,21 +67,15 @@ export const SignInDialogProvider = ({ children }: { children: ReactNode }) => {
     : (session.data?.user.id ?? null);
 
   // Signing in (with the emailed code, here or in another tab) closes the
-  // dialog. Adjusted during render, as React recommends for derived resets.
-  const [knownUserId, setKnownUserId] = useState(userId);
-  if (userId !== undefined && userId !== knownUserId) {
-    setKnownUserId(userId);
-    if (userId) {
-      setState((current) => ({ ...current, open: false, next: undefined }));
-      if (state.open && state.next) {
-        // `next` is a public URL (`/dashboard`, `/fr/dashboard`), not a route
-        // id, so it goes in as `href`.
-        void router.navigate({
-          href: ensureLocalizedPath(state.next, locale),
-        });
-      }
+  // dialog.
+  const onSignedIn = useEffectEvent(() => {
+    setState((current) => ({ ...current, open: false, next: undefined }));
+    if (state.open && state.next) {
+      // `next` is a public URL (`/dashboard`, `/fr/dashboard`), not a route
+      // id, so it goes in as `href`.
+      void router.navigate({ href: ensureLocalizedPath(state.next, locale) });
     }
-  }
+  });
 
   // `false` until the first session response has been handled.
   const handledUserId = useRef<string | null | false>(false);
@@ -91,6 +86,9 @@ export const SignInDialogProvider = ({ children }: { children: ReactNode }) => {
     void syncBookmarks(userId);
     const previous = handledUserId.current;
     handledUserId.current = userId;
+    if (userId && previous !== userId) {
+      onSignedIn();
+    }
     // Loaders already saw the first session; rerun them only when it changes.
     if (previous !== false && previous !== userId) {
       void router.invalidate();

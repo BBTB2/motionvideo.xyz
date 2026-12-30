@@ -34,6 +34,9 @@ declare global {
 const SCRIPT_URL =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
 
+// A stalled script never fires `error`; give up on it after this long.
+const SCRIPT_TIMEOUT_MS = 15_000;
+
 let scriptLoad: Promise<TurnstileApi> | null = null;
 
 const loadTurnstile = () => {
@@ -47,17 +50,28 @@ const loadTurnstile = () => {
     const script = document.createElement("script");
     script.src = SCRIPT_URL;
     script.async = true;
+    // Forgotten on failure, so the next attempt loads it again.
+    const fail = () => {
+      if (!script.isConnected) {
+        return;
+      }
+      script.remove();
+      scriptLoad = null;
+      reject(new Error("Turnstile failed to load"));
+    };
+    window.setTimeout(() => {
+      if (!window.turnstile) {
+        fail();
+      }
+    }, SCRIPT_TIMEOUT_MS);
     script.addEventListener("load", () => {
       if (window.turnstile) {
         resolve(window.turnstile);
       } else {
-        reject(new Error("Turnstile unavailable"));
+        fail();
       }
     });
-    script.addEventListener("error", () => {
-      scriptLoad = null;
-      reject(new Error("Turnstile failed to load"));
-    });
+    script.addEventListener("error", fail);
     // SAFETY: the Workers types shadow the DOM `append` signature; at runtime
     // this is the browser's ParentNode.append.
     (document.head as ParentNode).append(script);
@@ -67,13 +81,16 @@ const loadTurnstile = () => {
 
 /**
  * Renders the challenge and reports each token (null when it expires).
- * Change `resetKey` to get a fresh token after one has been used.
+ * `onError` runs when the challenge can't load or fails. Change `resetKey` to
+ * get a fresh token after one has been used, or to try again after an error.
  */
 export const Turnstile = ({
   onToken,
+  onError,
   resetKey,
 }: {
   onToken: (token: string | null) => void;
+  onError: () => void;
   resetKey: number;
 }) => {
   const container = useRef<HTMLDivElement>(null);
@@ -81,46 +98,59 @@ export const Turnstile = ({
   // Out of the layout (no empty row, no stray gap) unless Cloudflare asks the
   // visitor to interact.
   const [interactive, setInteractive] = useState(false);
-  const report = useRef(onToken);
+  const report = useRef({ onToken, onError });
   useEffect(() => {
-    report.current = onToken;
+    report.current = { onToken, onError };
   });
 
   useEffect(() => {
+    if (resetKey > 0 && widget.current) {
+      // A token is single-use: ask for a new one when the form says so.
+      report.current.onToken(null);
+      window.turnstile?.reset(widget.current);
+      return;
+    }
     let cancelled = false;
     const mount = async () => {
-      const api = await loadTurnstile();
-      if (cancelled || !container.current) {
-        return;
+      try {
+        const api = await loadTurnstile();
+        if (cancelled || !container.current) {
+          return;
+        }
+        widget.current = api.render(container.current, {
+          sitekey: TURNSTILE_SITE_KEY,
+          appearance: "interaction-only",
+          size: "flexible",
+          callback: (token) => report.current.onToken(token),
+          "expired-callback": () => report.current.onToken(null),
+          "error-callback": () => {
+            report.current.onToken(null);
+            report.current.onError();
+          },
+          "before-interactive-callback": () => setInteractive(true),
+          "after-interactive-callback": () => setInteractive(false),
+        });
+      } catch {
+        if (!cancelled) {
+          report.current.onError();
+        }
       }
-      widget.current = api.render(container.current, {
-        sitekey: TURNSTILE_SITE_KEY,
-        appearance: "interaction-only",
-        size: "flexible",
-        callback: (token) => report.current(token),
-        "expired-callback": () => report.current(null),
-        "error-callback": () => report.current(null),
-        "before-interactive-callback": () => setInteractive(true),
-        "after-interactive-callback": () => setInteractive(false),
-      });
     };
     void mount();
     return () => {
       cancelled = true;
+    };
+  }, [resetKey]);
+
+  useEffect(
+    () => () => {
       if (widget.current) {
         window.turnstile?.remove(widget.current);
         widget.current = null;
       }
-    };
-  }, []);
-
-  // A token is single-use: ask for a new one when the form says so.
-  useEffect(() => {
-    if (resetKey > 0 && widget.current) {
-      report.current(null);
-      window.turnstile?.reset(widget.current);
-    }
-  }, [resetKey]);
+    },
+    []
+  );
 
   return <div ref={container} hidden={!interactive} />;
 };

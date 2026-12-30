@@ -1,4 +1,5 @@
 import { META_THEME_COLORS } from "@/constants/site";
+import { readStorage, writeStorage } from "@/lib/storage";
 
 // Light/dark mode. The choice lives in localStorage; nothing stored follows
 // the OS setting until the visitor toggles.
@@ -26,14 +27,23 @@ const notifyTheme = () => {
   }
 };
 
+/**
+ * Stores the choice. One the browser refuses to store goes on `<html>`, where
+ * `themeScript` can read it: it re-runs on navigation and OS theme changes.
+ */
+export const storeThemeMode = (mode: ThemeMode) => {
+  const root = document.documentElement;
+  if (writeStorage(THEME_KEY, mode === "system" ? null : mode)) {
+    delete root.dataset.unstoredTheme;
+  } else {
+    root.dataset.unstoredTheme = mode;
+  }
+};
+
 // Explicit choice; `system` clears the stored value so the OS setting (and
 // the `themeScript` media listener) takes over again.
 export const setTheme = (mode: ThemeMode) => {
-  if (mode === "system") {
-    localStorage.removeItem(THEME_KEY);
-  } else {
-    localStorage.setItem(THEME_KEY, mode);
-  }
+  storeThemeMode(mode);
   const dark =
     mode === "dark" ||
     (mode === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
@@ -44,10 +54,7 @@ export const setTheme = (mode: ThemeMode) => {
 
 /** The stored choice; no stored value reads as following the system. */
 export const getThemeMode = (): ThemeMode => {
-  if (typeof localStorage === "undefined") {
-    return "system";
-  }
-  const stored = localStorage.getItem(THEME_KEY);
+  const stored = readStorage(THEME_KEY);
   return stored === "light" || stored === "dark" ? stored : "system";
 };
 
@@ -73,7 +80,12 @@ export const themeScript = `(() => {
     document.head.append(meta);
   }
   const apply = () => {
-    const theme = localStorage.getItem("${THEME_KEY}");
+    let theme = document.documentElement.dataset.unstoredTheme;
+    try {
+      theme ??= localStorage.getItem("${THEME_KEY}");
+    } catch {
+      // Storage is blocked: follow the OS setting.
+    }
     const dark = theme === "dark" || (theme !== "light" && media.matches);
     document.documentElement.classList.toggle("dark", dark);
     meta.content = dark ? "${META_THEME_COLORS.dark}" : "${META_THEME_COLORS.light}";

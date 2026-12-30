@@ -39,6 +39,7 @@ import type {
   TemplateField,
 } from "@/lib/prompt-customizer";
 import type { PromptTemplate } from "@/lib/prompt-templates";
+import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 import { Button } from "@/registry/ui/button";
 
@@ -89,8 +90,6 @@ const parseSaved = (raw: string | null): Saved => {
 // modes share it (a template's palette is the details' colors).
 const storageKey = (key: string) => (key === "palette" ? "colors" : key);
 
-// When storage is blocked or full, the form still works on this page.
-let unstored: string | null = null;
 const listeners = new Set<() => void>();
 const subscribe = (listener: () => void) => {
   listeners.add(listener);
@@ -103,13 +102,7 @@ const subscribe = (listener: () => void) => {
 };
 
 const save = (next: Saved) => {
-  const json = JSON.stringify(next);
-  try {
-    localStorage.setItem(STORAGE_KEY, json);
-    unstored = null;
-  } catch {
-    unstored = json;
-  }
+  writeStorage(STORAGE_KEY, JSON.stringify(next));
   for (const listener of listeners) {
     listener();
   }
@@ -122,7 +115,7 @@ const save = (next: Saved) => {
 const useSaved = () => {
   const raw = useSyncExternalStore(
     subscribe,
-    () => unstored ?? localStorage.getItem(STORAGE_KEY),
+    () => readStorage(STORAGE_KEY),
     () => null
   );
   return useMemo(() => parseSaved(raw), [raw]);

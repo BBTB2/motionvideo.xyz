@@ -3,6 +3,7 @@ import { SoundProvider, usePatch } from "@web-kits/audio/react";
 import { useEffect, useId, useRef, useSyncExternalStore } from "react";
 
 import { track } from "@/lib/analytics";
+import { readStorage, writeStorage } from "@/lib/storage";
 import { cn } from "@/lib/utils";
 
 const STORAGE_KEY = "kobra-sound-muted";
@@ -468,7 +469,7 @@ const notify = () => {
 };
 
 export const setSoundMuted = (muted: boolean) => {
-  localStorage.setItem(STORAGE_KEY, muted ? "1" : "0");
+  writeStorage(STORAGE_KEY, muted ? "1" : "0");
   track("sounds_toggle", { muted });
   notify();
 };
@@ -476,12 +477,12 @@ export const setSoundMuted = (muted: boolean) => {
 export const useSoundMuted = () =>
   useSyncExternalStore(
     subscribeMuted,
-    () => localStorage.getItem(STORAGE_KEY) === "1",
+    () => readStorage(STORAGE_KEY) === "1",
     () => false
   );
 
 export const setSoundVolume = (volume: number) => {
-  localStorage.setItem(VOLUME_KEY, String(volume));
+  writeStorage(VOLUME_KEY, String(volume));
   notify();
 };
 
@@ -489,7 +490,7 @@ export const useSoundVolume = () =>
   useSyncExternalStore(
     subscribeMuted,
     () => {
-      const stored = Number(localStorage.getItem(VOLUME_KEY));
+      const stored = Number(readStorage(VOLUME_KEY));
 
       return Number.isFinite(stored) && stored > 0 && stored <= 1
         ? stored
